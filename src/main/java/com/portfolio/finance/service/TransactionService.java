@@ -1,11 +1,13 @@
 package com.portfolio.finance.service;
 
+import com.portfolio.finance.dto.request.TransactionFilterDTO;
 import com.portfolio.finance.dto.request.TransactionRequestDTO;
 import com.portfolio.finance.dto.response.TransactionResponseDTO;
 import com.portfolio.finance.entity.Account;
 import com.portfolio.finance.entity.Category;
 import com.portfolio.finance.entity.Transaction;
 import com.portfolio.finance.entity.User;
+import com.portfolio.finance.enums.TransactionType;
 import com.portfolio.finance.exception.ResourceNotFoundException;
 import com.portfolio.finance.repository.AccountRepository;
 import com.portfolio.finance.repository.CategoryRepository;
@@ -14,10 +16,13 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.time.LocalDate;
+
+import static com.portfolio.finance.repository.TransactionSpecification.*;
 
 @Service
 @RequiredArgsConstructor
@@ -41,10 +46,15 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public Page<TransactionResponseDTO> listTransaction(Pageable pageable, User user){
-        var lista = repository.findAllByUserId(user.getId(), pageable);
+    public Page<TransactionResponseDTO> listTransaction(Pageable pageable, User user, TransactionFilterDTO filterDTO){
+        var spec = Specification.where(doUsuario(user.getId()))
+                .and(daConta(filterDTO.accountId()))
+                .and(daCategoria(filterDTO.categoryId()))
+                .and(doType(filterDTO.type()))
+                .and(aPartirDe(filterDTO.from()))
+                .and(ate(filterDTO.to()));
 
-        return lista.map(TransactionResponseDTO::from);
+        return repository.findAll(spec, pageable).map(TransactionResponseDTO::from);
     }
 
     @Transactional(readOnly = true)

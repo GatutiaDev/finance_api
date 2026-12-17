@@ -70,11 +70,11 @@ public class CategoryService {
         Category category = findVisible(id, user);
 
         if(category.getUser() == null){
-            throw new CategoryRulesException("tentou alterar categoria do sistema");
+            throw new CategoryRulesException("Categorias do sistema não podem ser excluídas");
         }
 
         if(transactionRepository.existsByCategoryId(category.getId())){
-            throw new TransactionRulesException("regra de transacao");
+            throw new TransactionRulesException("Não é possível excluir uma categoria com transações vinculadas");
         }
 
         repository.delete(category);

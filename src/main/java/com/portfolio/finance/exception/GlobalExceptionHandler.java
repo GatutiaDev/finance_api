@@ -1,5 +1,6 @@
 package com.portfolio.finance.exception;
 
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -64,6 +65,14 @@ public class GlobalExceptionHandler {
                 Instant.now(), HttpStatus.FORBIDDEN.value(), HttpStatus.FORBIDDEN.getReasonPhrase(),
                 ex.getMessage(), List.of());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiError> handlePropertyReference(PropertyReferenceException ex) {
+        ApiError body = new ApiError(
+                Instant.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "Campo de ordenaçao invalido", List.of());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
 
