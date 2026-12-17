@@ -51,7 +51,7 @@ public class CategoryService {
         Category category = findVisible(id, user);
 
         if(category.getUser() == null){
-            throw new CategoryRulesException("tentou alterar categoria do sistema");
+            throw new CategoryRulesException("Categorias do sistema não encontrada");
         }
 
         category.setName(dados.name());

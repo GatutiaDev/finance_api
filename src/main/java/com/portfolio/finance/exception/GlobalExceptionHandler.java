@@ -1,5 +1,6 @@
 package com.portfolio.finance.exception;
 
+
 import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -75,5 +76,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ApiError> BadRequest(BadRequestException ex) {
+        ApiError body = new ApiError(
+                Instant.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                ex.getMessage(), List.of());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
 }
